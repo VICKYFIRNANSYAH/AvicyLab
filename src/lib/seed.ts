@@ -4,42 +4,23 @@ import { hashPassword } from './auth';
 export async function seedDatabase() {
   console.log('--- Starting AvicyLab Database Seeding ---');
 
-  // 1. Seed Users
+  // 1. Seed Main Admin User
   const passwordHash = await hashPassword('REDACTED');
 
   const admin = await prisma.user.upsert({
-    where: { email: 'admin@avicylab.com' },
-    update: {},
-    create: {
-      name: 'Dr. Hendra Wijaya, M.Kom (Admin)',
-      email: 'admin@avicylab.com',
+    where: { email: 'firnansyah15@gmail.com' },
+    update: {
+      name: 'MUHAMMAD VICKY FIRNANSYAH',
       password: passwordHash,
       role: 'ADMIN',
-      avatar: 'https://images.unsplash.com/photo-1534528741775-53994a69daeb?w=150&auto=format&fit=crop&q=80',
+      isActive: true,
     },
-  });
-
-  const teacher = await prisma.user.upsert({
-    where: { email: 'guru@avicylab.com' },
-    update: {},
     create: {
-      name: 'Novia Rahmawati, S.Pd., M.Si (Guru Kimia)',
-      email: 'guru@avicylab.com',
+      name: 'MUHAMMAD VICKY FIRNANSYAH',
+      email: 'firnansyah15@gmail.com',
       password: passwordHash,
-      role: 'TEACHER',
-      avatar: 'https://images.unsplash.com/photo-1573496359142-b8d87734a5a2?w=150&auto=format&fit=crop&q=80',
-    },
-  });
-
-  const student1 = await prisma.user.upsert({
-    where: { email: 'siswa@avicylab.com' },
-    update: {},
-    create: {
-      name: 'Muhammad Vicky Firnansyah',
-      email: 'siswa@avicylab.com',
-      password: passwordHash,
-      role: 'STUDENT',
-      avatar: 'https://images.unsplash.com/photo-1539571696357-5a69c17a67c6?w=150&auto=format&fit=crop&q=80',
+      role: 'ADMIN',
+      isActive: true,
     },
   });
 
@@ -74,26 +55,9 @@ export async function seedDatabase() {
     create: {
       name: 'Kelas XI MIPA 1 - Kimia Asam Basa',
       code: 'KIMIA11-MIPA1',
-      teacherId: teacher.id,
+      teacherId: admin.id,
     },
   });
-
-  // Enroll Students
-  for (const std of [student1, student2, student3]) {
-    await prisma.enrollment.upsert({
-      where: {
-        studentId_classId: {
-          studentId: std.id,
-          classId: classroom.id,
-        },
-      },
-      update: {},
-      create: {
-        studentId: std.id,
-        classId: classroom.id,
-      },
-    });
-  }
 
   // 3. Seed Modul Pembelajaran Asam Basa Lengkap
   const m1 = await prisma.module.upsert({
@@ -480,38 +444,7 @@ $$M_{HCl} = \\frac{2.0}{25} = 0.08\\text{ M}$$
     ],
   });
 
-  // 5. Seed Demo Quiz Attempts for Students (so Gradebook has live data)
-  await prisma.quizAttempt.deleteMany();
-  await prisma.quizAttempt.createMany({
-    data: [
-      {
-        studentId: student1.id,
-        quizId: q1.id,
-        score: 100,
-        answersJson: JSON.stringify({ '0': 'B', '1': 'C', '2': 'C' }),
-      },
-      {
-        studentId: student1.id,
-        quizId: q2.id,
-        score: 100,
-        answersJson: JSON.stringify({ '0': 'D', '1': 'A', '2': 'B' }),
-      },
-      {
-        studentId: student2.id,
-        quizId: q1.id,
-        score: 66.7,
-        answersJson: JSON.stringify({ '0': 'B', '1': 'A', '2': 'C' }),
-      },
-      {
-        studentId: student3.id,
-        quizId: q1.id,
-        score: 100,
-        answersJson: JSON.stringify({ '0': 'B', '1': 'C', '2': 'C' }),
-      },
-    ],
-  });
-
-  // 6. Seed Articles (Published for Students & Drafts for Guru Curation)
+  // 5. Seed Articles (Published & Drafts for Curation)
   await prisma.article.upsert({
     where: { slug: 'penemuan-material-penyerap-emisi-asam' },
     update: {},
@@ -529,7 +462,7 @@ Hasil uji coba laboratorium menunjukkan efisiensi penyerapan mencapai 94.8% pada
       sourceName: 'Jurnal Edukasi Kimia Modern',
       sourceUrl: 'https://www.sciencedaily.com/news/matter_energy/chemistry/',
       status: 'PUBLISHED',
-      curatedById: teacher.id,
+      curatedById: admin.id,
       publishedAt: new Date(),
     },
   });
@@ -553,12 +486,12 @@ Ketika terjadi penambahan ion asam ($H^+$), ion bikarbonat ($HCO_3^-$) akan mena
       sourceName: 'ScienceDaily Biochemistry',
       sourceUrl: 'https://www.sciencedaily.com',
       status: 'PUBLISHED',
-      curatedById: teacher.id,
+      curatedById: admin.id,
       publishedAt: new Date(),
     },
   });
 
-  // Draft Articles waiting for Guru curation
+  // Draft Articles
   await prisma.article.upsert({
     where: { slug: 'draft-sintesis-katalis-asam-padat' },
     update: {},
@@ -567,7 +500,7 @@ Ketika terjadi penambahan ion asam ($H^+$), ion bikarbonat ($HCO_3^-$) akan mena
       slug: 'draft-sintesis-katalis-asam-padat',
       summary: 'Artikel hasil penarikan otomatis sistem: Pemanfaatan zeolit alam yang diaktivasi asam sebagai katalis heterogen ramah lingkungan.',
       content: `
-Artikel ini ditarik secara otomatis oleh sistem crawler AvicyLab dari jurnal kimia terindeks. Menjelaskan sintesis katalis asam padat yang dapat menggantikan asam sulfat cair dalam proses transesterifikasi minyak jelantah menjadi bahan bakar nabati (biodiesel). Guru dapat meninjau dan menekan tombol 'Terbitkan' untuk membagikan artikel ini ke siswa.
+Artikel ini ditarik secara otomatis oleh sistem crawler AvicyLab dari jurnal kimia terindeks. Menjelaskan sintesis katalis asam padat yang dapat menggantikan asam sulfat cair dalam proses transesterifikasi minyak jelantah menjadi bahan bakar nabati (biodiesel).
       `,
       sourceName: 'Portal Jurnal Sains & Terapan',
       sourceUrl: 'https://example.com/journal/zeolite-catalyst',
@@ -576,24 +509,7 @@ Artikel ini ditarik secara otomatis oleh sistem crawler AvicyLab dari jurnal kim
     },
   });
 
-  await prisma.article.upsert({
-    where: { slug: 'draft-indikator-alami-bunga-telang' },
-    update: {},
-    create: {
-      title: '[AUTO-INGEST] Potensi Ekstrak Antosianin Bunga Telang Sebagai Indikator Asam Basa Ramah Lingkungan',
-      slug: 'draft-indikator-alami-bunga-telang',
-      summary: 'Artikel hasil penarikan otomatis: Perubahan spektrum warna ekstrak Clitoria ternatea dari merah keunguan (asam) hingga hijau kekuningan (basa).',
-      content: `
-Bunga telang (*Clitoria ternatea*) mengandung senyawa metabolit sekunder antosianin yang sangat peka terhadap perubahan konsentrasi ion hidrogen. Pada suasana asam pekat (pH 1-3), larutan berwarna merah muda keunguan, pada pH netral (pH 7) berwarna biru khas, dan pada suasana basa kuat (pH > 11) berubah menjadi hijau zaitun hingga kuning cerah.
-      `,
-      sourceName: 'Edukasi Kimia Nusantara',
-      sourceUrl: 'https://example.com/journal/bunga-telang-indikator',
-      status: 'DRAFT',
-      publishedAt: null,
-    },
-  });
-
-  // 7. Seed Default RSS Source for Admin
+  // 6. Seed Default RSS Source for Admin
   await prisma.rssSource.upsert({
     where: { id: 'rss-sciencedaily' },
     update: {},
@@ -606,35 +522,13 @@ Bunga telang (*Clitoria ternatea*) mengandung senyawa metabolit sekunder antosia
     },
   });
 
-  await prisma.rssSource.upsert({
-    where: { id: 'rss-chemed' },
-    update: {},
-    create: {
-      id: 'rss-chemed',
-      name: 'ChemEd Xchange - Chemistry Education Feed',
-      feedUrl: 'https://www.chemedx.org/rss.xml',
-      isActive: true,
-      lastFetchedAt: new Date(),
-    },
-  });
-
-  // 8. Seed Initial Activity Logs
+  // 7. Seed Initial Activity Logs
   await prisma.activityLog.createMany({
     data: [
       {
         userId: admin.id,
         action: 'SYSTEM_INIT',
-        description: 'Sistem AvicyLab diinisialisasi dengan konfigurasi Scientific Emerald.',
-      },
-      {
-        userId: teacher.id,
-        action: 'MODULE_PUBLISH',
-        description: 'Guru menerbitkan 4 Modul Pembelajaran Utama Kimia Asam Basa.',
-      },
-      {
-        userId: teacher.id,
-        action: 'CURATE_ARTICLE',
-        description: 'Guru menyetujui artikel "Inovasi Membran Nano" ke feed Siswa.',
+        description: 'Sistem AvicyLab diinisialisasi dengan konfigurasi Scientific Emerald & Supabase PostgreSQL.',
       },
     ],
   });
