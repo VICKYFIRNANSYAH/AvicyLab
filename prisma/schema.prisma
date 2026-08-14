@@ -1,0 +1,144 @@
+datasource db {
+  provider = "sqlite"
+}
+
+generator client {
+  provider = "prisma-client-js"
+}
+
+// 1. User Management (Admin, Guru, Siswa)
+model User {
+  id            String         @id @default(cuid())
+  name          String
+  email         String         @unique
+  password      String
+  role          String         @default("STUDENT") // "ADMIN", "TEACHER", "STUDENT"
+  avatar        String?
+  isActive      Boolean        @default(true)
+  createdAt     DateTime       @default(now())
+  updatedAt     DateTime       @updatedAt
+
+  // Relasi
+  quizAttempts  QuizAttempt[]
+  curatedArticles Article[]    @relation("Curator")
+  activityLogs  ActivityLog[]
+  classRooms    ClassRoom[]    @relation("TeacherClasses")
+  enrollments   Enrollment[]
+}
+
+// 2. Kelas & Siswa
+model ClassRoom {
+  id          String       @id @default(cuid())
+  name        String       // misal: "Kelas XI MIPA 1"
+  code        String       @unique // kode kelas untuk siswa join
+  teacherId   String
+  teacher     User         @relation("TeacherClasses", fields: [teacherId], references: [id], onDelete: Cascade)
+  enrollments Enrollment[]
+  createdAt   DateTime     @default(now())
+}
+
+model Enrollment {
+  id          String    @id @default(cuid())
+  studentId   String
+  classId     String
+  student     User      @relation(fields: [studentId], references: [id], onDelete: Cascade)
+  classRoom   ClassRoom @relation(fields: [classId], references: [id], onDelete: Cascade)
+  createdAt   DateTime  @default(now())
+
+  @@unique([studentId, classId])
+}
+
+// 3. Modul Pembelajaran Kimia Asam Basa
+model Module {
+  id          String   @id @default(cuid())
+  title       String   // e.g. "Teori Asam Basa: Arrhenius, Brønsted-Lowry, Lewis"
+  slug        String   @unique
+  category    String   // "Pendahuluan", "Teori", "Indikator & pH", "Titrasi"
+  summary     String?  // Ringkasan singkat
+  content     String   // Konten Markdown / HTML lengkap
+  videoUrl    String?  // Embed YouTube praktikum
+  phetUrl     String?  // Embed PhET simulation
+  order       Int      @default(1)
+  isPublished Boolean  @default(true)
+  quizzes     Quiz[]
+  createdAt   DateTime @default(now())
+  updatedAt   DateTime @updatedAt
+}
+
+// 4. Kuis & Soal Latihan
+model Quiz {
+  id              String        @id @default(cuid())
+  moduleId        String
+  module          Module        @relation(fields: [moduleId], references: [id], onDelete: Cascade)
+  title           String
+  description     String?
+  durationMinutes Int           @default(15)
+  passingScore    Int           @default(75)
+  questions       Question[]
+  quizAttempts    QuizAttempt[]
+  createdAt       DateTime      @default(now())
+  updatedAt       DateTime      @updatedAt
+}
+
+model Question {
+  id            String   @id @default(cuid())
+  quizId        String
+  quiz          Quiz     @relation(fields: [quizId], references: [id], onDelete: Cascade)
+  questionText  String
+  optionA       String
+  optionB       String
+  optionC       String
+  optionD       String
+  correctAnswer String   // "A", "B", "C", atau "D"
+  explanation   String?  // Pembahasan soal
+}
+
+model QuizAttempt {
+  id          String   @id @default(cuid())
+  studentId   String
+  quizId      String
+  student     User     @relation(fields: [studentId], references: [id], onDelete: Cascade)
+  quiz        Quiz     @relation(fields: [quizId], references: [id], onDelete: Cascade)
+  score       Float
+  answersJson String   // JSON jawaban siswa
+  completedAt DateTime @default(now())
+}
+
+// 5. Artikel Jurnal Sains (Auto Ingestion & Kurasi Guru)
+model Article {
+  id          String        @id @default(cuid())
+  title       String
+  slug        String        @unique
+  summary     String
+  content     String
+  imageUrl    String?
+  sourceName  String        // e.g. "ScienceDaily Chemistry", "Jurnal Edukasi Kimia"
+  sourceUrl   String
+  status      String        @default("DRAFT") // "DRAFT", "PUBLISHED", "REJECTED"
+  curatedById String?
+  curatedBy   User?         @relation("Curator", fields: [curatedById], references: [id])
+  publishedAt DateTime?
+  createdAt   DateTime      @default(now())
+  updatedAt   DateTime      @updatedAt
+}
+
+// 6. Konfigurasi RSS Feed oleh Admin
+model RssSource {
+  id            String    @id @default(cuid())
+  name          String    // e.g. "ScienceDaily Chemistry Feed"
+  feedUrl       String    // RSS URL
+  isActive      Boolean   @default(true)
+  lastFetchedAt DateTime?
+  createdAt     DateTime  @default(now())
+}
+
+// 7. Audit Trail / Log Aktivitas Admin
+model ActivityLog {
+  id          String   @id @default(cuid())
+  userId      String?
+  user        User?    @relation(fields: [userId], references: [id], onDelete: SetNull)
+  action      String   // "LOGIN", "DELETE_MODULE", "CURATE_ARTICLE", etc.
+  description String
+  ipAddress   String?
+  createdAt   DateTime @default(now())
+}

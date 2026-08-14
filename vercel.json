@@ -1,0 +1,8 @@
+{
+  "crons": [
+    {
+      "path": "/api/cron/ingest-articles",
+      "schedule": "0 0 * * *"
+    }
+  ]
+}
