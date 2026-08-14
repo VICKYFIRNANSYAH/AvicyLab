@@ -1,15 +1,20 @@
 import { PrismaClient } from '@prisma/client';
-import { PrismaBetterSqlite3 } from '@prisma/adapter-better-sqlite3';
+import { PrismaPg } from '@prisma/adapter-pg';
+import { Pool } from 'pg';
+import dotenv from 'dotenv';
 import path from 'path';
+
+dotenv.config({ path: path.resolve(process.cwd(), '.env') });
 
 const globalForPrisma = global as unknown as { prisma: PrismaClient };
 
 function createPrismaClient() {
-  const dbPath = path.resolve(process.cwd(), 'dev.db');
-  // PrismaBetterSqlite3 in Prisma 7 takes an options object with url or Database instance
-  const adapter = new PrismaBetterSqlite3({
-    url: `file:${dbPath}`,
+  const connectionString = process.env.DIRECT_URL || process.env.DATABASE_URL || '';
+  const pool = new Pool({
+    connectionString,
+    ssl: { rejectUnauthorized: false },
   });
+  const adapter = new PrismaPg(pool);
 
   return new PrismaClient({
     adapter,
