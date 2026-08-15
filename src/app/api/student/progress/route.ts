@@ -35,13 +35,13 @@ export async function GET() {
     ]);
 
     // Calculate progress
-    const completedQuizIds = new Set(attempts.filter((a) => a.score >= 75).map((a) => a.quizId));
+    const completedQuizIds = new Set(attempts.filter((a: any) => a.score >= 75).map((a: any) => a.quizId));
     const totalQuizzes = quizzes.length;
     const completedCount = completedQuizIds.size;
     const progressPercent = totalQuizzes > 0 ? Math.round((completedCount / totalQuizzes) * 100) : 0;
 
-    const scores = attempts.map((a) => a.score);
-    const averageScore = scores.length > 0 ? Math.round(scores.reduce((a, b) => a + b, 0) / scores.length) : 0;
+    const scores = attempts.map((a: any) => a.score);
+    const averageScore = scores.length > 0 ? Math.round(scores.reduce((a: number, b: number) => a + b, 0) / scores.length) : 0;
 
     return NextResponse.json({
       student: {

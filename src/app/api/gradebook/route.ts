@@ -43,14 +43,14 @@ export async function GET() {
       },
     });
 
-    const reportData = students.map((student) => {
+    const reportData = students.map((student: any) => {
       const attempts = student.quizAttempts;
       // Best score per quiz
       const quizScores: Record<string, number | null> = {};
-      quizzes.forEach((q) => {
-        const studentAttemptsForQuiz = attempts.filter((a) => a.quizId === q.id);
+      quizzes.forEach((q: any) => {
+        const studentAttemptsForQuiz = attempts.filter((a: any) => a.quizId === q.id);
         if (studentAttemptsForQuiz.length > 0) {
-          const maxScore = Math.max(...studentAttemptsForQuiz.map((a) => a.score));
+          const maxScore = Math.max(...studentAttemptsForQuiz.map((a: any) => a.score));
           quizScores[q.id] = maxScore;
         } else {
           quizScores[q.id] = null;

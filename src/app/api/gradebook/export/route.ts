@@ -22,7 +22,7 @@ export async function GET() {
     });
 
     // Build rows for Excel
-    const rows = students.map((student, idx) => {
+    const rows = students.map((student: any, idx: number) => {
       const row: Record<string, string | number> = {
         'No': idx + 1,
         'Nama Siswa': student.name,
@@ -30,10 +30,10 @@ export async function GET() {
       };
 
       const scores: number[] = [];
-      quizzes.forEach((quiz, qIdx) => {
-        const attempts = student.quizAttempts.filter((a) => a.quizId === quiz.id);
+      quizzes.forEach((quiz: any, qIdx: number) => {
+        const attempts = student.quizAttempts.filter((a: any) => a.quizId === quiz.id);
         if (attempts.length > 0) {
-          const maxScore = Math.max(...attempts.map((a) => a.score));
+          const maxScore = Math.max(...attempts.map((a: any) => a.score));
           row[`Kuis ${qIdx + 1}: ${quiz.title}`] = maxScore;
           scores.push(maxScore);
         } else {

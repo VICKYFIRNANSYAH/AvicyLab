@@ -29,7 +29,7 @@ export async function POST(
     const totalQuestions = quiz.questions.length;
     let correctCount = 0;
 
-    const evaluatedQuestions = quiz.questions.map((q) => {
+    const evaluatedQuestions = quiz.questions.map((q: any) => {
       const studentAnswer = answers[q.id];
       const isCorrect = studentAnswer === q.correctAnswer;
       if (isCorrect) correctCount++;
