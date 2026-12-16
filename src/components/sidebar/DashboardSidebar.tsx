@@ -14,7 +14,6 @@ import {
   Rss,
   History,
   LogOut,
-  Sparkles,
   ExternalLink,
   ChevronRight,
   RefreshCw
@@ -34,7 +33,7 @@ interface Props {
 
 export default function DashboardSidebar({ role }: Props) {
   const pathname = usePathname();
-  const { user, logout, quickLogin } = useAuth();
+  const { user, logout } = useAuth();
   const [pendingDrafts, setPendingDrafts] = useState<number>(0);
 
   useEffect(() => {
@@ -122,35 +121,8 @@ export default function DashboardSidebar({ role }: Props) {
         </nav>
       </div>
 
-      {/* Role Quick Switcher & User Footer */}
+      {/* User Footer */}
       <div className="p-3 border-t border-slate-800/80 bg-slate-950/40">
-        {/* Quick Testing Switcher */}
-        <div className="mb-3 p-2.5 rounded-xl bg-slate-800/50 border border-slate-700/50">
-          <p className="text-[10px] font-bold text-slate-400 uppercase tracking-wider mb-1.5 flex items-center gap-1">
-            <Sparkles className="w-3 h-3 text-emerald-400" /> Mode Role Cepat:
-          </p>
-          <div className="grid grid-cols-3 gap-1">
-            <button
-              onClick={() => quickLogin('STUDENT')}
-              className="py-1 text-[10px] font-bold rounded bg-slate-700 hover:bg-emerald-700 text-slate-200 transition-colors"
-            >
-              Siswa
-            </button>
-            <button
-              onClick={() => quickLogin('TEACHER')}
-              className="py-1 text-[10px] font-bold rounded bg-slate-700 hover:bg-emerald-700 text-slate-200 transition-colors"
-            >
-              Guru
-            </button>
-            <button
-              onClick={() => quickLogin('ADMIN')}
-              className="py-1 text-[10px] font-bold rounded bg-slate-700 hover:bg-emerald-700 text-slate-200 transition-colors"
-            >
-              Admin
-            </button>
-          </div>
-        </div>
-
         {/* User Card & Logout */}
         <div className="flex items-center justify-between p-2 rounded-xl bg-slate-800/40">
           <div className="flex items-center gap-2.5 overflow-hidden">

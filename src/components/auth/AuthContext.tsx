@@ -15,7 +15,6 @@ interface AuthContextType {
   user: UserSession | null;
   loading: boolean;
   login: (email: string, password: string) => Promise<{ success: boolean; error?: string; role?: string }>;
-  quickLogin: (role: 'ADMIN' | 'TEACHER' | 'STUDENT') => Promise<void>;
   logout: () => Promise<void>;
   refreshUser: () => Promise<void>;
 }
@@ -67,22 +66,6 @@ export function AuthProvider({ children }: { children: React.ReactNode }) {
     }
   };
 
-  const quickLogin = async (role: 'ADMIN' | 'TEACHER' | 'STUDENT') => {
-    const credentials = {
-      ADMIN: { email: 'admin@avicylab.com', password: 'REDACTED' },
-      TEACHER: { email: 'guru@avicylab.com', password: 'REDACTED' },
-      STUDENT: { email: 'siswa@avicylab.com', password: 'REDACTED' },
-    };
-
-    const cred = credentials[role];
-    const res = await login(cred.email, cred.password);
-    if (res.success) {
-      if (role === 'ADMIN') router.push('/admin/dashboard');
-      else if (role === 'TEACHER') router.push('/guru/dashboard');
-      else router.push('/siswa/dashboard');
-    }
-  };
-
   const logout = async () => {
     try {
       await fetch('/api/auth/logout', { method: 'POST' });
@@ -94,7 +77,7 @@ export function AuthProvider({ children }: { children: React.ReactNode }) {
   };
 
   return (
-    <AuthContext.Provider value={{ user, loading, login, quickLogin, logout, refreshUser }}>
+    <AuthContext.Provider value={{ user, loading, login, logout, refreshUser }}>
       {children}
     </AuthContext.Provider>
   );

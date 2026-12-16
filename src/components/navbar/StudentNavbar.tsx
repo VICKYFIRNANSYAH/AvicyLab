@@ -21,7 +21,7 @@ import { useAuth } from '../auth/AuthContext';
 
 export default function StudentNavbar() {
   const pathname = usePathname();
-  const { user, logout, quickLogin } = useAuth();
+  const { user, logout } = useAuth();
   const [mobileMenuOpen, setMobileMenuOpen] = useState(false);
   const [modulDropdownOpen, setModulDropdownOpen] = useState(false);
 

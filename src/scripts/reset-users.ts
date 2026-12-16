@@ -1,6 +1,11 @@
 import prisma from '../lib/prisma';
 import bcrypt from 'bcryptjs';
 
+const SEED_PASSWORD = process.env.SEED_PASSWORD;
+if (!SEED_PASSWORD || SEED_PASSWORD.length < 8) {
+  throw new Error('Atur SEED_PASSWORD (minimal 8 karakter) sebelum menjalankan skrip ini.');
+}
+
 async function main() {
   console.log('--- Cleaning all existing users & resetting account database ---');
 
@@ -15,7 +20,7 @@ async function main() {
 
   // 2. Hash password
   const salt = await bcrypt.genSalt(10);
-  const hashedPassword = await bcrypt.hash('REDACTED', salt);
+  const hashedPassword = await bcrypt.hash(SEED_PASSWORD!, salt);
 
   // 3. Create Admin User
   const admin = await prisma.user.create({

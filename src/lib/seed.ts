@@ -5,7 +5,11 @@ export async function seedDatabase() {
   console.log('--- Starting AvicyLab Database Seeding ---');
 
   // 1. Seed Main Admin User
-  const passwordHash = await hashPassword('REDACTED');
+  const seedPassword = process.env.SEED_PASSWORD;
+  if (!seedPassword || seedPassword.length < 8) {
+    throw new Error('Atur SEED_PASSWORD (minimal 8 karakter) sebelum menjalankan seed.');
+  }
+  const passwordHash = await hashPassword(seedPassword);
 
   const admin = await prisma.user.upsert({
     where: { email: 'firnansyah15@gmail.com' },

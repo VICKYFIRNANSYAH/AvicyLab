@@ -1,7 +1,7 @@
 import { NextRequest, NextResponse } from 'next/server';
 import { supabase } from '@/lib/supabase';
 import prisma from '@/lib/prisma';
-import { signJWT } from '@/lib/auth';
+import { signJWT, hashPassword } from '@/lib/auth';
 
 export async function GET(request: NextRequest) {
   const requestUrl = new URL(request.url);
@@ -32,7 +32,7 @@ export async function GET(request: NextRequest) {
             create: {
               name: userName,
               email: userEmail,
-              password: 'REDACTED',
+              password: await hashPassword(crypto.randomUUID()),
               role: userRole,
               avatar: userAvatar,
               isActive: true,
