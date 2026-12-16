@@ -35,7 +35,7 @@ export default function AdminUsersPage() {
   const [formData, setFormData] = useState({
     name: '',
     email: '',
-    password: 'REDACTED',
+    password: '',
     role: 'STUDENT',
   });
 
@@ -68,7 +68,7 @@ export default function AdminUsersPage() {
   };
 
   const handleResetPassword = async (id: string, name: string) => {
-    const newPass = prompt(`Masukkan password baru untuk ${name}:`, 'REDACTED');
+    const newPass = prompt(`Masukkan password baru untuk ${name}:`, '');
     if (!newPass) return;
 
     try {
@@ -107,7 +107,7 @@ export default function AdminUsersPage() {
 
       if (res.ok) {
         setShowAddModal(false);
-        setFormData({ name: '', email: '', password: 'REDACTED', role: 'STUDENT' });
+        setFormData({ name: '', email: '', password: '', role: 'STUDENT' });
         fetchUsers();
       } else {
         alert('Gagal menambahkan pengguna.');
